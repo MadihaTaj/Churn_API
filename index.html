@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Customer check-in | Churn Predictor</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17243b;
+      --muted: #64748b;
+      --line: #e4e9f1;
+      --blue: #4268ef;
+      --blue-dark: #3153d4;
+      --surface: #fff;
+      --background: #f5f7fb;
+      --green: #16865d;
+      --red: #c34c45;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 9% 0%, rgba(119, 151, 255, .13), transparent 30rem),
+        var(--background);
+    }
+
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+
+    .page { width: min(1120px, calc(100% - 40px)); margin: 0 auto; padding: 32px 0 52px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 38px; }
+    .brand { display: flex; align-items: center; gap: 11px; font-weight: 750; letter-spacing: -.03em; }
+    .brand-mark {
+      display: grid; width: 38px; height: 38px; place-items: center; border-radius: 12px;
+      color: white; background: var(--blue); box-shadow: 0 6px 16px #4268ef38;
+    }
+    .brand-mark svg { width: 21px; height: 21px; }
+    .privacy { display: flex; gap: 7px; align-items: center; color: var(--muted); font-size: 13px; }
+    .privacy svg { width: 16px; height: 16px; }
+    .intro { max-width: 700px; margin: 0 auto 28px; text-align: center; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 7px; margin-bottom: 11px; padding: 6px 10px;
+      border: 1px solid #e0e7ff; border-radius: 99px; color: var(--blue-dark);
+      background: #edf1ff; font-size: 12px; font-weight: 700;
+    }
+    .eyebrow span { width: 7px; height: 7px; border-radius: 50%; background: #6d8bff; }
+    h1 { margin: 0; font-size: clamp(30px, 5vw, 43px); letter-spacing: -.045em; line-height: 1.12; }
+    .intro p { max-width: 570px; margin: 13px auto 0; color: var(--muted); font-size: 16px; line-height: 1.6; }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 20px; align-items: start; }
+    .card { border: 1px solid var(--line); border-radius: 18px; background: var(--surface); box-shadow: 0 10px 34px #263b6510; }
+    .form-card { padding: 27px 28px 25px; }
+    .form-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 25px; }
+    h2 { margin: 0; font-size: 18px; letter-spacing: -.02em; }
+    .form-heading p { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+    .sample-button {
+      flex: 0 0 auto; padding: 8px 11px; border: 1px solid #dfe5f0; border-radius: 9px;
+      color: #40506a; background: white; font-size: 12px; font-weight: 650;
+    }
+    .sample-button:hover { border-color: #b7c5ff; color: var(--blue-dark); background: #f8f9ff; }
+    .section { margin-top: 24px; }
+    .section-title { display: flex; align-items: center; gap: 9px; margin: 0 0 15px; font-size: 13px; font-weight: 750; }
+    .section-icon {
+      display: grid; width: 26px; height: 26px; place-items: center; border-radius: 8px;
+      color: var(--blue-dark); background: #eef1ff;
+    }
+    .section-icon svg { width: 15px; height: 15px; }
+    .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 18px; }
+    .field label, .field-label { display: block; margin-bottom: 7px; color: #34425a; font-size: 12px; font-weight: 650; }
+    .field small { display: block; margin-top: 5px; color: #8490a2; font-size: 11px; }
+    .input-wrap { position: relative; }
+    input[type="number"], select {
+      display: block; width: 100%; height: 42px; padding: 0 12px; outline: none;
+      border: 1px solid #dce2ec; border-radius: 9px; color: var(--ink); background: #fff;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    input:focus, select:focus { border-color: #8299ff; box-shadow: 0 0 0 3px #4268ef1a; }
+    input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--red); }
+    .unit-input { padding-right: 45px !important; }
+    .unit { position: absolute; top: 50%; right: 12px; color: #8a95a7; font-size: 11px; transform: translateY(-50%); pointer-events: none; }
+    .form-footer {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      margin-top: 25px; padding-top: 20px; border-top: 1px solid #edf0f5;
+    }
+    .form-note { max-width: 280px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .submit-button {
+      display: inline-flex; min-width: 178px; height: 45px; align-items: center; justify-content: center; gap: 9px;
+      padding: 0 17px; border: 0; border-radius: 10px; color: #fff; background: var(--blue);
+      box-shadow: 0 6px 14px #4268ef36; font-size: 13px; font-weight: 700; transition: background .15s, transform .15s;
+    }
+    .submit-button:hover { background: var(--blue-dark); transform: translateY(-1px); }
+    .submit-button:disabled { cursor: wait; opacity: .75; transform: none; }
+    .submit-button svg { width: 17px; height: 17px; }
+    .side-column { display: grid; gap: 15px; }
+    .result-card { min-height: 245px; padding: 22px; overflow: hidden; }
+    .result-kicker { color: #7d899c; font-size: 11px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+    .result-placeholder { display: flex; min-height: 175px; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+    .result-illustration {
+      display: grid; width: 57px; height: 57px; place-items: center; margin-bottom: 12px;
+      border-radius: 18px; color: var(--blue); background: #eff2ff;
+    }
+    .result-illustration svg { width: 27px; height: 27px; }
+    .result-placeholder strong { font-size: 14px; }
+    .result-placeholder p { max-width: 220px; margin: 6px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .result-content { display: none; padding-top: 21px; }
+    .result-content.visible { display: block; animation: appear .25s ease-out; }
+    .result-placeholder.hidden { display: none; }
+    @keyframes appear { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+    .result-status { display: flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 760; letter-spacing: -.03em; }
+    .result-status .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); }
+    .result-content.high .result-status .dot { background: var(--red); }
+    .result-content.low .result-status { color: var(--green); }
+    .result-content.high .result-status { color: var(--red); }
+    .probability-row { display: flex; justify-content: space-between; margin: 19px 0 7px; color: #66748a; font-size: 12px; }
+    .probability-row strong { color: var(--ink); font-size: 13px; }
+    .meter { height: 8px; overflow: hidden; border-radius: 99px; background: #edf0f5; }
+    .meter-fill { width: 0; height: 100%; border-radius: inherit; background: var(--green); transition: width .5s ease; }
+    .result-content.high .meter-fill { background: var(--red); }
+    .result-message { margin: 15px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .error-message { display: none; margin: 13px 0 0; padding: 10px 12px; border-radius: 9px; color: #9c3934; background: #fff0ef; font-size: 12px; line-height: 1.5; }
+    .error-message.visible { display: block; }
+    .tip-card { padding: 19px 20px; background: linear-gradient(140deg, #f1f3ff, #f8f9ff); border-color: #e2e7fb; }
+    .tip-title { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; font-size: 13px; font-weight: 750; }
+    .tip-title svg { width: 17px; height: 17px; color: #efad44; }
+    .tip-card p { margin: 0; color: #66748a; font-size: 12px; line-height: 1.6; }
+    .footnote { margin: 19px 0 0; color: #8994a5; font-size: 11px; line-height: 1.6; text-align: center; }
+    .spinner { width: 15px; height: 15px; border: 2px solid #ffffff70; border-top-color: white; border-radius: 50%; animation: spin .7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    :focus-visible { outline: 3px solid #7891ff; outline-offset: 3px; }
+
+    @media (max-width: 820px) {
+      .workspace { grid-template-columns: 1fr; }
+      .side-column { grid-template-columns: 1fr 1fr; }
+      .result-card { min-height: 240px; }
+    }
+    @media (max-width: 560px) {
+      .page { width: min(100% - 26px, 480px); padding-top: 18px; }
+      .topbar { margin-bottom: 28px; }
+      .privacy { font-size: 11px; }
+      .form-card { padding: 21px 17px; }
+      .fields { grid-template-columns: 1fr; gap: 13px; }
+      .section { margin-top: 21px; }
+      .form-heading { align-items: center; }
+      .form-heading p { max-width: 230px; line-height: 1.45; }
+      .sample-button { padding: 8px; font-size: 11px; }
+      .form-footer { align-items: stretch; flex-direction: column; }
+      .form-note { max-width: none; }
+      .submit-button { width: 100%; }
+      .side-column { grid-template-columns: 1fr; }
+      .result-card { min-height: 228px; }
+      .footnote { margin-bottom: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 17.5 9 12l3.5 3.5L20 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.5 7H20v4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span>GoodSignal <span style="color:#8490a2;font-weight:550">· customer insights</span></span>
+      </div>
+      <div class="privacy" title="Your entries are only used to generate this prediction">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 19 6v5c0 4.5-2.8 7.8-7 10-4.2-2.2-7-5.5-7-10V6l7-3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Account check-in
+      </div>
+    </header>
+
+    <section class="intro" aria-labelledby="page-title">
+      <div class="eyebrow"><span></span> A little insight, a better conversation</div>
+      <h1>How is this customer feeling?</h1>
+      <p>Add a few account details to get a quick churn-risk estimate. It’s a helpful starting point for a more personal check-in.</p>
+    </section>
+
+    <div class="workspace">
+      <form class="card form-card" id="customer-form">
+        <div class="form-heading">
+          <div>
+            <h2>Customer snapshot</h2>
+            <p>Use the latest account information you have.</p>
+          </div>
+          <button type="button" class="sample-button" id="sample-button">Try an example</button>
+        </div>
+
+        <section class="section" aria-labelledby="account-heading">
+          <h3 class="section-title" id="account-heading">
+            <span class="section-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM5 20a7 7 0 0 1 14 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+            Account basics
+          </h3>
+          <div class="fields">
+            <div class="field">
+              <label for="AccountWeeks">Time with us</label>
+              <div class="input-wrap"><input id="AccountWeeks" name="AccountWeeks" type="number" min="0" max="1000" step="1" value="52" required><span class="unit">weeks</span></div>
+              <small>How long the account has been active</small>
+            </div>
+            <div class="field">
+              <label for="ContractRenewal">Renewed contract this period?</label>
+              <select id="ContractRenewal" name="ContractRenewal"><option value="1">Yes, renewed</option><option value="0">No, not renewed</option></select>
+            </div>
+            <div class="field">
+              <label for="DataPlan">Has a data plan?</label>
+              <select id="DataPlan" name="DataPlan"><option value="1">Yes</option><option value="0" selected>No</option></select>
+            </div>
+            <div class="field">
+              <label for="DataUsage">Monthly data usage</label>
+              <div class="input-wrap"><input id="DataUsage" name="DataUsage" class="unit-input" type="number" min="0" max="1000" step="0.1" value="0.2" required><span class="unit">GB</span></div>
+              <small>Average used in a month</small>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="usage-heading">
+          <h3 class="section-title" id="usage-heading">
+            <span class="section-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 4v5a3 3 0 0 0 3 3h8a3 3 0 0 1 3 3v5M5 4l-2 2m2-2 2 2m12 14-2-2m2 2 2-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            Calling &amp; support
+          </h3>
+          <div class="fields">
+            <div class="field">
+              <label for="DayMins">Daytime call minutes</label>
+              <div class="input-wrap"><input id="DayMins" name="DayMins" class="unit-input" type="number" min="0" max="2000" step="0.1" value="180" required><span class="unit">min/mo</span></div>
+            </div>
+            <div class="field">
+              <label for="DayCalls">Daytime calls</label>
+              <div class="input-wrap"><input id="DayCalls" name="DayCalls" type="number" min="0" max="1000" step="1" value="100" required><span class="unit">calls</span></div>
+            </div>
+            <div class="field">
+              <label for="CustServCalls">Calls to customer support</label>
+              <div class="input-wrap"><input id="CustServCalls" name="CustServCalls" type="number" min="0" max="100" step="1" value="1" required><span class="unit">calls</span></div>
+              <small>Recent support calls for this account</small>
+            </div>
+            <div class="field">
+              <label for="RoamMins">Roaming minutes</label>
+              <div class="input-wrap"><input id="RoamMins" name="RoamMins" class="unit-input" type="number" min="0" max="2000" step="0.1" value="10" required><span class="unit">min/mo</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="billing-heading">
+          <h3 class="section-title" id="billing-heading">
+            <span class="section-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="5" width="16" height="14" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M4 10h16m-11 5h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+            Monthly bill
+          </h3>
+          <div class="fields">
+            <div class="field">
+              <label for="MonthlyCharge">Monthly charge</label>
+              <div class="input-wrap"><input id="MonthlyCharge" name="MonthlyCharge" class="unit-input" type="number" min="0" max="10000" step="0.01" value="65" required><span class="unit">$</span></div>
+            </div>
+            <div class="field">
+              <label for="OverageFee">Extra usage fees</label>
+              <div class="input-wrap"><input id="OverageFee" name="OverageFee" class="unit-input" type="number" min="0" max="10000" step="0.01" value="5" required><span class="unit">$</span></div>
+              <small>Monthly fees beyond the plan</small>
+            </div>
+          </div>
+        </section>
+
+        <div class="form-footer">
+          <div class="form-note">This estimate is a conversation aid—not a guarantee or a substitute for getting to know the customer.</div>
+          <button class="submit-button" id="submit-button" type="submit">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v3m0 12v3m9-9h-3M6 12H3m15.36-6.36-2.12 2.12M7.76 16.24l-2.12 2.12m12.72 0-2.12-2.12M7.76 7.76 5.64 5.64" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            Get the estimate
+          </button>
+        </div>
+      </form>
+
+      <aside class="side-column" aria-label="Prediction and guidance">
+        <section class="card result-card" aria-live="polite" aria-atomic="true">
+          <div class="result-kicker">Your account check-in</div>
+          <div class="result-placeholder" id="result-placeholder">
+            <span class="result-illustration" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 18V6m0 12h16M8 14l3-4 3 2 5-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 6h3v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <strong>Your estimate will appear here</strong>
+            <p>Fill in the snapshot and we’ll take a look together.</p>
+          </div>
+          <div class="result-content" id="result-content">
+            <div class="result-status"><span class="dot"></span><span id="result-label"></span></div>
+            <div class="probability-row"><span>Estimated churn risk</span><strong id="result-probability"></strong></div>
+            <div class="meter" role="progressbar" aria-label="Estimated churn risk" aria-valuemin="0" aria-valuemax="100" id="meter"><div class="meter-fill" id="meter-fill"></div></div>
+            <p class="result-message" id="result-message"></p>
+          </div>
+          <p class="error-message" id="error-message" role="alert"></p>
+        </section>
+        <section class="card tip-card">
+          <div class="tip-title"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 18h6m-5 3h4m-2-19a7 7 0 0 0-4 12.75c.55.38 1 .95 1 1.6V17h6v-.65c0-.65.45-1.22 1-1.6A7 7 0 0 0 12 2Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Make it personal</div>
+          <p>Use the estimate as a cue to listen. A friendly check-in can help you understand what matters most to each customer.</p>
+        </section>
+      </aside>
+    </div>
+    <p class="footnote">Predictions are estimates based on the information entered. Treat every customer as an individual.</p>
+  </main>
+
+  <script>
+    const form = document.getElementById("customer-form");
+    const submitButton = document.getElementById("submit-button");
+    const placeholder = document.getElementById("result-placeholder");
+    const result = document.getElementById("result-content");
+    const errorMessage = document.getElementById("error-message");
+
+    document.getElementById("sample-button").addEventListener("click", () => {
+      const sample = {
+        AccountWeeks: 18, ContractRenewal: 0, DataPlan: 0, DataUsage: 0.1,
+        CustServCalls: 4, DayMins: 260, DayCalls: 110, MonthlyCharge: 82,
+        OverageFee: 28, RoamMins: 35
+      };
+      for (const [name, value] of Object.entries(sample)) form.elements[name].value = value;
+      form.elements.AccountWeeks.focus();
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      errorMessage.classList.remove("visible");
+      for (const input of form.querySelectorAll("input")) input.removeAttribute("aria-invalid");
+
+      if (!form.reportValidity()) {
+        for (const input of form.querySelectorAll("input")) {
+          if (!input.validity.valid) input.setAttribute("aria-invalid", "true");
+        }
+        return;
+      }
+
+      const values = Object.fromEntries(new FormData(form).entries());
+      const customer = {};
+      for (const [key, value] of Object.entries(values)) customer[key] = Number(value);
+      submitButton.disabled = true;
+      submitButton.innerHTML = '<span class="spinner" aria-hidden="true"></span> Checking account…';
+
+      try {
+        const response = await fetch("/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(customer)
+        });
+        if (!response.ok) throw new Error("We couldn’t create an estimate just now. Please try again.");
+        const data = await response.json();
+        const probability = Number.parseFloat(data.probability);
+        if (!Number.isFinite(probability) || !["High Risk", "Low Risk"].includes(data.prediction)) {
+          throw new Error("The estimate came back in an unexpected format. Please try again.");
+        }
+
+        const isHighRisk = data.prediction === "High Risk";
+        result.className = `result-content visible ${isHighRisk ? "high" : "low"}`;
+        document.getElementById("result-label").textContent = isHighRisk ? "Worth a check-in" : "Looking steady";
+        document.getElementById("result-probability").textContent = data.probability;
+        document.getElementById("result-message").textContent = isHighRisk
+          ? "This account may benefit from a thoughtful conversation. Ask how things are going and whether anything could be better."
+          : "This account looks less likely to leave based on these details. Keep delivering the service they value.";
+        document.getElementById("meter-fill").style.width = `${Math.max(0, Math.min(100, probability))}%`;
+        document.getElementById("meter").setAttribute("aria-valuenow", Math.max(0, Math.min(100, probability)));
+        placeholder.classList.add("hidden");
+        errorMessage.classList.remove("visible");
+      } catch (error) {
+        errorMessage.textContent = error instanceof TypeError
+          ? "We couldn’t reach the prediction service. Check your connection and try again."
+          : error.message;
+        errorMessage.classList.add("visible");
+      } finally {
+        submitButton.disabled = false;
+        submitButton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v3m0 12v3m9-9h-3M6 12H3m15.36-6.36-2.12 2.12M7.76 16.24l-2.12 2.12m12.72 0-2.12-2.12M7.76 7.76 5.64 5.64" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Get the estimate';
+      }
+    });
+  </script>
+</body>
+</html>
