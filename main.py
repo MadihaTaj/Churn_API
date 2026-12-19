@@ -1,7 +1,9 @@
-import joblib
+    import joblib
 import pandas as pd
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
+from pathlib import Path
 
 # Load the saved model, scaler, feature list and cutoff once, when the app starts
 saved = joblib.load("churn_model.joblib")
@@ -29,7 +31,7 @@ class Customer(BaseModel):
 
 @app.get("/")
 def home():
-    return {"status": "running"}
+    return FileResponse(Path(__file__).with_name("index.html"))
 
 
 @app.post("/predict")
@@ -41,4 +43,3 @@ def predict(customer: Customer):
         "prediction": "High Risk" if risk >= threshold else "Low Risk",
         "probability": f"{risk * 100:.0f}%",
     }
-    
